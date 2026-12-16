@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambilight Sync</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            transition: background-color 0.2s ease-out;
+            /* Smooth transition */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #controls {
+            text-align: center;
+            z-index: 10;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="controls">
+        <button id="fullscreen-btn">Start Sync (Full Screen)</button>
+    </div>
+
+    <!-- Hidden video for NoSleep fallback -->
+    <video id="nosleep-video" playsinline muted loop
+        style="opacity: 0; pointer-events: none; position: absolute; width: 1px; height: 1px;">
+        <source src="data:video/mp4;base64,AAAAHGZ0eXBNNEVAAAAAAAEAAQAAAAAAAAAAAAAAFgAAAAAAADwAAAB4AAAABAAAAAEAAAAAAA=="
+            type="video/mp4">
+    </video>
+
+    <script>
+        const btn = document.getElementById('fullscreen-btn');
+        const controls = document.getElementById('controls');
+        const video = document.getElementById('nosleep-video');
+        let wakeLock = null;
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock is active');
+
+                    wakeLock.addEventListener('release', () => {
+                        console.log('Wake Lock was released');
+                    });
+                }
+            } catch (err) {
+                console.error(`${err.name}, ${err.message}`);
+            }
+        }
+
+        // Re-acquire lock when page comes back to visibility
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                await requestWakeLock();
+            }
+        });
+
+        btn.addEventListener('click', async () => {
+            // 1. Fullscreen
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log("Fullscreen error:", err);
+                });
+            }
+
+            // 2. Hide controls
+            controls.classList.add('hidden');
+
+            // 3. Request Wake Lock
+            await requestWakeLock();
+
+            // 4. Video Fallback (NoSleep trick)
+            // Playing a video prevents sleep on many devices even if Wake Lock fails
+            try {
+                video.play().catch(e => console.log("Video play error", e));
+            } catch (e) { }
+        });
+
+        // Connect to SSE
+        const evtSource = new EventSource("/stream");
+
+        evtSource.onmessage = function (event) {
+            // Update background color
+            document.body.style.backgroundColor = event.data;
+        };
+
+        evtSource.onerror = function (err) {
+            console.error("EventSource failed:", err);
+        };
+
+        // Show controls if tapped
+        document.body.addEventListener('click', (e) => {
+            if (e.target !== btn) {
+                controls.classList.toggle('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="sakuga-dark"] {
+  --bg-canvas: #0b0914;
+  --bg-sidebar: #110d20;
+  --bg-card: #161128;
+  --bg-card-hover: #1c1633;
+  --bg-elevated: #211a3d;
+  --border-subtle: rgba(139, 92, 246, 0.22);
+  --border-focus: rgba(168, 85, 247, 0.65);
+  --text-primary: #f3efff;
+  --text-secondary: #aba2cf;
+  --text-muted: #7b71a3;
+  --accent-primary: #8b5cf6;
+  --accent-secondary: #ff5fa8;
+
+  /* Sakuga VFX dark-violet theme variables */
+  --sk-card: #1a1433;
+  --sk-ink: #f3efff;
+  --sk-dim: #8f86b8;
+  --sk-soft: #432f7d;
+  --sk-pri: #8b5cf6;
+  --sk-pri-ink: #ffffff;
+  --sk-acc: #ff5fa8;
+  --sk-track: #29204a;
+  --sk-r: 12px;
+  --sk-bw: 2px;
+  --sk-sh: 4px 4px 0 var(--sk-soft);
+  --sk-btn-sh: 4px 4px 0 var(--sk-soft);
+  --sk-btn-line: #a78bfa;
+  --sk-alt-sh: 3px 3px 0 #2e2256;
+  --sk-alt-line: #5b4b94;
+  --sk-tick: #ff5fa8;
+  --sk-fill: var(--sk-acc);
+  --sk-on-pri: #ffffff;
+}
+
+[data-theme="midnight-violet"] {
+  --bg-canvas: #090b16;
+  --bg-sidebar: #0e1122;
+  --bg-card: #13172d;
+  --bg-card-hover: #191f3b;
+  --bg-elevated: #1f274a;
+  --border-subtle: rgba(129, 140, 248, 0.22);
+  --border-focus: rgba(167, 139, 250, 0.65);
+  --sk-card: #161b36;
+  --sk-soft: #313b73;
+  --sk-pri: #7c3aed;
+  --sk-btn-line: #818cf8;
+}
+
+[data-theme="ame-noir"] {
+  --bg-canvas: #09080d;
+  --bg-sidebar: #100e18;
+  --bg-card: #151220;
+  --bg-card-hover: #1c172b;
+  --bg-elevated: #231d36;
+  --border-subtle: rgba(192, 132, 252, 0.2);
+  --border-focus: rgba(232, 121, 249, 0.6);
+  --sk-card: #191526;
+  --sk-soft: #462b63;
+  --sk-pri: #a855f7;
+  --sk-btn-line: #c084fc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Segoe UI Variable", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Interactive cursor affordance (R-39) */
+a[href],
+button:not(:disabled),
+select:not(:disabled),
+label[for],
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}
+
+/* Frameless window drag region */
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Anime page transition */
+@keyframes sakugaPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: sakugaPageIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
+[data-motion="reduced"] .page-enter {
+  animation: none;
+}
+
+/* Compact wrapper for sakuga-toggle inside dense settings rows */
+.sakuga-toggle-compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 38px;
+  overflow: visible;
+  position: relative;
+}
+
+.sakuga-toggle-compact sakuga-toggle {
+  margin: 0 !important;
+  transform: scale(0.62);
+  transform-origin: center center;
+}
+
+/* Subtle manga halftone corner accent */
+.sakuga-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.sakuga-card:hover {
+  border-color: rgba(168, 85, 247, 0.42);
+}
+
+.sakuga-card-glow {
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.16), 0 12px 32px -12px rgba(139, 92, 246, 0.35);
+}
+
+/* Compact button scaling when used inside dense toolbars */
+.sakuga-btn-sm sakuga-button::part(button) {
+  padding: 9px 18px;
+  font-size: 14px;
+}
+
+.sakuga-tabs-fluid sakuga-tabs {
+  margin-top: 8px;
+}

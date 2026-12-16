@@ -1,0 +1,49 @@
+appId: com.shantoshdurai.syncrgb
+productName: SyncRGB Control Center
+copyright: Copyright © 2026 shantoshdurai
+compression: normal
+directories:
+  output: ../dist
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+extraResources:
+  - from: ../asus-keyboard-sync
+    to: backend/asus-keyboard-sync
+    filter:
+      - "**/*"
+      - "!__pycache__/**"
+      - "!.venv/**"
+  - from: ../phone-screen-sync
+    to: backend/phone-screen-sync
+    filter:
+      - "**/*"
+      - "!__pycache__/**"
+      - "!.venv/**"
+  - from: ../requirements.txt
+    to: backend/requirements.txt
+  - from: build/icon.png
+    to: icon.png
+  - from: python-runtime
+    to: python-runtime
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  artifactName: SyncRGB-Control-Center-Setup.exe
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: SyncRGB Control Center
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+  uninstallDisplayName: SyncRGB Control Center

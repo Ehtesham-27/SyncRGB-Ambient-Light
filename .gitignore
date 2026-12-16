@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.env
+.DS_Store
+Thumbs.db
+dist/
+desktop-app/node_modules/
+desktop-app/dist/
+desktop-app/dist-electron/
+desktop-app/python-runtime/
+
+# Ignore all Markdown files except README.md
+*.md
+!README.md
+!**/README.md
+
+# Ignore Serena and AI/agent trace files & folders
+.serena/
+.gemini/
+.agent/
+.agents/
+.claude/
+.cursor/
+.codex/
+.windsurf/
+.copilot/
+.aider*
