@@ -32,6 +32,7 @@ export function createDefaultConfig(): AppConfig {
     phone: {
       port: 5000,
       implementation: 'fast',
+      musicMode: false,
       autoStart: false,
       networkAccess: 'lan',
       specificHost: '',
@@ -155,6 +156,7 @@ export function validateConfig(raw: unknown): AppConfig {
     },
     phone: {
       port: Math.round(clamp(Number(p.port ?? def.phone.port), 1024, 65535, def.phone.port)),
+      musicMode: p.musicMode === true,
       implementation: p.implementation === 'standard' ? 'standard' : 'fast',
       autoStart: Boolean(p.autoStart ?? def.phone.autoStart),
       networkAccess:

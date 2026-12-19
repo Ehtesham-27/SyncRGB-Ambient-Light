@@ -16,6 +16,7 @@ test('Default config uses Vibrant mode and startup disabled', () => {
   assert.equal(def.keyboard.mode, 'vibrant');
   assert.equal(def.general.launchAtStartup, false);
   assert.equal(def.phone.port, 5000);
+  assert.equal(def.phone.musicMode, false);
   assert.equal(def.phone.implementation, 'fast');
 });
 
@@ -42,6 +43,7 @@ test('validateConfig clamps out-of-range values and sanitizes invalid hex', () =
   assert.equal(validated.keyboard.brightness, 3);
   assert.equal(validated.keyboard.exitColor, '#8f8df7');
   assert.equal(validated.phone.port, 1024);
+  assert.equal(validated.phone.musicMode, false);
   assert.equal(validated.phone.implementation, 'fast');
 });
 

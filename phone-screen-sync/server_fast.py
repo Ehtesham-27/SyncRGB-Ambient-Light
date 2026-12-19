@@ -55,6 +55,18 @@ def emit_event(payload):
             sys.stdout.flush()
 
 
+def publish_music(color, engine):
+    global current_color, current_engine
+    with lock:
+        changed = color != current_color
+        switched = engine != current_engine
+        current_color, current_engine = color, engine
+    if switched:
+        emit_event({"type": "capture", "engine": engine})
+    if changed:
+        emit_event({"type": "color", "color": color})
+
+
 def boost_color(r, g, b):
     """Calculates vibrancy and saturation boost for ambient lighting."""
     max_val = max(r, g, b)
@@ -438,6 +450,7 @@ if __name__ == '__main__':
     parser.add_argument("--monitor", type=int, default=None, help="0-based monitor index (0 = primary).")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", 5000)), help="Port to bind.")
     parser.add_argument("--host", type=str, default="0.0.0.0", help="Host interface to bind (default: 0.0.0.0).")
+    parser.add_argument("--music-json", help="Music effect and fallback screen settings")
     parser.add_argument("--json-events", action="store_true", help="Emit structured JSON events for GUI.")
     args, _ = parser.parse_known_args()
 
@@ -486,7 +499,10 @@ if __name__ == '__main__':
     print("ensure your phone is connected to the corresponding IP from above.")
 
     # Start capture thread with best available engine
-    if sys.platform == 'win32' and dxcam is not None:
+    if args.music_json:
+        from phone_music import run_phone_music
+        capture_fn = lambda: run_phone_music(json.loads(args.music_json), publish_music, emit_event)
+    elif sys.platform == 'win32' and dxcam is not None:
         capture_fn = lambda: get_screen_color_dxcam(monitor_0)
     elif shutil.which("grim") is not None:
         capture_fn = get_screen_color_grim

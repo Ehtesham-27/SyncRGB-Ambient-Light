@@ -38,6 +38,7 @@ export interface AppConfig {
   phone: {
     port: number;
     implementation: PhoneImplementation;
+    musicMode: boolean;
     autoStart: boolean;
     networkAccess: NetworkAccessMode;
     specificHost: string;

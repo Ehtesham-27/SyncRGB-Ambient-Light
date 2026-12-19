@@ -75,8 +75,8 @@ export const PhoneSyncPage: React.FC<PhoneSyncPageProps> = ({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Phone Screen Sync"
-        subtitle="Broadcast dominant screen color over local Wi-Fi or USB tethering via Flask SSE."
+        title="Phone Sync"
+        subtitle="Stream screen colors or music effects over Wi-Fi or USB tethering."
         actions={<StatusBadge status={status} />}
       />
 
@@ -84,11 +84,27 @@ export const PhoneSyncPage: React.FC<PhoneSyncPageProps> = ({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <SectionCard
           glow
-          title="Flask SSE Server"
-          description="Preserves server_fast.py (60 FPS) and server.py (15 FPS) streaming."
+          title="Phone lighting"
+          description="Choose the lighting source before starting the server."
           className="lg:col-span-2"
         >
           <div className="space-y-4">
+            <SettingRow
+              label="Music mode"
+              description={config.phone.musicMode
+                ? `Uses ${config.musicSync.effect.replace(/_/g, ' ')} from Music Sync. After 1.5 seconds of silence, Vibrant follows your screen.`
+                : 'Follow Windows playback using your Music Sync settings, even with keyboard lighting stopped.'}
+              control={
+                <SakugaToggle
+                  label="Phone music mode"
+                  checked={config.phone.musicMode}
+                  onChange={async (musicMode) => {
+                    await updatePhone({ musicMode });
+                    if (isRunning) showToast('Restart the phone server to apply the new mode');
+                  }}
+                />
+              }
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div

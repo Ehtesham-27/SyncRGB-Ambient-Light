@@ -701,7 +701,15 @@ export class ProcessManager {
     });
   }
 
+  private sendPhoneMusicConfig(settings: Partial<AppConfig['musicSync']>): void {
+    const input = this.phoneProc?.stdin;
+    if (input?.writable && !this.phoneStopping) {
+      input.write(`CONFIG:${JSON.stringify(settings)}\n`);
+    }
+  }
+
   setMusicEffect(effect: MusicEffect): MusicSyncState {
+    this.sendPhoneMusicConfig({ effect });
     this.updateMusic({ effect });
     if (this.musicProc && this.musicProc.stdin && !this.musicProc.stdin.destroyed) {
       try {
@@ -714,6 +722,9 @@ export class ProcessManager {
   }
 
   setMusicColor(hex: string, selectCustomPalette = true): MusicSyncState {
+    this.sendPhoneMusicConfig(selectCustomPalette
+      ? { customColor: hex, colorPalette: 'custom' }
+      : { customColor: hex });
     const clean = hex.trim().startsWith('#') ? hex.trim().toLowerCase() : `#${hex.trim().toLowerCase()}`;
     if (this.musicProc && this.musicProc.stdin && !this.musicProc.stdin.destroyed) {
       try {
@@ -730,6 +741,7 @@ export class ProcessManager {
   }
 
   updateLiveMusicConfig(config: AppConfig): void {
+    this.sendPhoneMusicConfig(config.musicSync);
     const ms = config.musicSync;
     this.updateMusic({
       effect: ms.effect,
@@ -817,6 +829,11 @@ export class ProcessManager {
       '--json-events',
     ];
 
+    if (config.phone.musicMode) {
+      const screen = { ...config.keyboard, monitor: config.phone.monitor };
+      args.push('--music-json', JSON.stringify({ music: config.musicSync, screen }));
+    }
+
     this.phoneStopping = false;
     this.updatePhone({
       status: 'starting',
@@ -837,10 +854,11 @@ export class ProcessManager {
     const proc = spawn(pythonPath, args, {
       cwd: path.dirname(scriptPath),
       env: { ...process.env, ...LOW_RAM_PYTHON_ENV },
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [config.phone.musicMode ? 'pipe' : 'ignore', 'pipe', 'pipe'],
       windowsHide: true,
     });
 
+    proc.stdin?.on('error', (err) => this.logger.warn('phone', err.message));
     this.phoneProc = proc;
     this.updatePhone({ pid: proc.pid ?? null });
 
