@@ -15,6 +15,7 @@ if SYNC_DIR not in sys.path:
     sys.path.insert(0, SYNC_DIR)
 
 from music_reactive import (  # noqa: E402
+    VibrantFallback,
     AudioAnalyzer,
     AudioCaptureError,
     MusicEffectEngine,
@@ -31,6 +32,21 @@ def make_sine(freq_hz: float, amplitude: float = 0.5, sample_rate: int = 48000, 
 
 
 class TestMusicReactiveEngine(unittest.TestCase):
+    def test_vibrant_pause_and_resume(self):
+        from unittest.mock import patch
+        fallback = VibrantFallback({"monitor": 1}, 0)
+        frame = np.zeros((400, 400, 3), dtype=np.uint8)
+        frame[:, :, 2] = 255
+        with patch("keyboard_sync.frames_mss", return_value=((frame, True) for _ in range(3))) as capture:
+            self.assertIsNone(fallback.sample(1, True))
+            self.assertIsNone(fallback.sample(2.4, False))
+            capture.assert_not_called()
+            self.assertEqual(fallback.sample(2.5, False), (255, 0, 0))
+            capture.assert_called_once_with(1)
+            self.assertIsNone(fallback.sample(2.51, True))
+            self.assertIsNone(fallback.frames)
+            self.assertIsNone(fallback.sample(3, False))
+
     def test_silence_stays_gated(self) -> None:
         analyzer = AudioAnalyzer(sample_rate=48000, buffer_size=1024)
         cfg = MusicReactiveConfig(noise_gate=0.015).normalized()

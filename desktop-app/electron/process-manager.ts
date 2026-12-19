@@ -435,6 +435,7 @@ export class ProcessManager {
       String(config.keyboard.brightness),
       '--config-json',
       JSON.stringify({
+        vibrantFallback: config.keyboard,
         sensitivity: ms.sensitivity,
         noiseGate: ms.noiseGate,
         smoothing: ms.smoothing,
@@ -507,6 +508,7 @@ export class ProcessManager {
           if (evt.type === 'init') {
             this.updateMusic({
               status: 'running',
+              vibrantFallback: false,
               kbBackend: evt.backend ?? null,
               audioDevice: evt.audioDevice ?? this.musicState.audioDevice,
               sampleRate: Number(evt.sampleRate ?? 0),
@@ -528,6 +530,7 @@ export class ProcessManager {
           } else if (evt.type === 'audio') {
             this.updateMusic({
               status: 'running',
+              vibrantFallback: Boolean(evt.vibrantFallback),
               bass: Number(evt.bass ?? 0),
               mid: Number(evt.mid ?? 0),
               treble: Number(evt.treble ?? 0),

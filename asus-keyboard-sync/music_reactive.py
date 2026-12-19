@@ -1050,6 +1050,55 @@ class MusicEffectEngine:
         return (flow_col[0] * energy, flow_col[1] * energy, flow_col[2] * energy)
 
 
+class VibrantFallback:
+    """Keep WASAPI running while the same keyboard owner samples the screen."""
+
+    def __init__(self, settings, now):
+        # Load capture dependencies before opening WASAPI so the first pause
+        # never blocks the audio loop on module initialization.
+        import keyboard_sync
+        self.screen = keyboard_sync
+        self.settings = settings
+        self.last_sound = now
+        self.next_capture = now
+        self.frames = None
+        self.color = None
+
+    def close(self):
+        if self.frames is not None:
+            self.frames.close()
+            self.frames = None
+        self.color = None
+
+    def sample(self, now, audible):
+        if audible:
+            self.last_sound = now
+            self.close()
+            return None
+        if now - self.last_sound < 1.5 or now < self.next_capture:
+            return self.color
+
+        options = self.settings
+        self.next_capture = now + 1 / max(1, options.get("fps", 30))
+        if self.frames is None:
+            self.frames = self.screen.frames_mss(options.get("monitor", 0))
+        frame, bgr = next(self.frames)
+        if frame is None:
+            raise RuntimeError("Screen capture unavailable")
+        target = self.screen.boost_color(
+            *self.screen.extract_vibrant_rgb(frame, is_bgr=bgr),
+            saturation=options.get("saturation", 1.6),
+            brightness_gain=options.get("gain", 1.45),
+            gamma=options.get("gamma", 1.05),
+        )
+        alpha = options.get("smoothing", 0.3)
+        if self.color is None:
+            self.color = target
+        else:
+            self.color = tuple(round(a + alpha * (b - a)) for a, b in zip(self.color, target))
+        return self.color
+
+
 class MusicReactiveRunner:
     """Coordinates WASAPI loopback capture, FFT analysis, effects, and TufKeyboardController."""
 
@@ -1059,11 +1108,13 @@ class MusicReactiveRunner:
         use_hardware: bool = True,
         json_events: bool = False,
         duration: float = 0.0,
+        screen_settings: Optional[Dict[str, Any]] = None,
     ) -> None:
         self.cfg = config.normalized()
         self.use_hardware = use_hardware
         self.json_events = json_events
         self.duration = float(duration)
+        self.screen_settings = screen_settings
 
         self._cfg_lock = threading.Lock()
         self._stop_event = threading.Event()
@@ -1182,6 +1233,10 @@ class MusicReactiveRunner:
         with self._cfg_lock:
             cfg = self.cfg
 
+        fallback = None
+        if self.screen_settings is not None:
+            fallback = VibrantFallback(self.screen_settings, time.monotonic())
+
         # 1. Initialize hardware controller if requested
         if self.use_hardware:
             try:
@@ -1243,6 +1298,10 @@ class MusicReactiveRunner:
         last_telemetry_time = 0.0
         reconnect_backoff = 0.0
         last_health_check = time.monotonic()
+        if fallback is not None:
+            fallback.last_sound = start_time
+        previous_seq = None
+        last_music_color = None
 
         try:
             while not self._stop_event.is_set():
@@ -1265,9 +1324,28 @@ class MusicReactiveRunner:
                         reconnect_backoff = loop_start + 2.0
                         self._emit("error", message=f"Audio device warning: {exc}")
 
-                _seq, _fresh = self._capture.read_latest(audio_buf)
+                seq, fresh = self._capture.read_latest(audio_buf)
+                # Some WASAPI endpoints stop delivering callbacks entirely on pause.
+                if not fresh:
+                    audio_buf.fill(0)
                 metrics = self._analyzer.analyze(audio_buf, cfg, now=loop_start)
-                r, g, b = self._effect_engine.compute_color(metrics, cfg, now=loop_start)
+                music_color = self._effect_engine.compute_color(metrics, cfg, now=loop_start)
+                screen_color = None
+                if fallback is not None:
+                    audible = fresh and seq != previous_seq and metrics.rms >= max(cfg.noise_gate, 1e-6)
+                    previous_seq = seq
+                    if audible and any(music_color):
+                        last_music_color = music_color
+                    try:
+                        screen_color = fallback.sample(loop_start, audible)
+                    except Exception as exc:
+                        fallback.close()
+                        fallback.next_capture = loop_start + 5
+                        self._emit("error", message=f"Vibrant fallback: {exc}")
+                    # Hold the last lit frame across the pause detection interval.
+                    if not audible and last_music_color is not None and metrics.rms < max(cfg.noise_gate, 1e-6):
+                        music_color = last_music_color
+                r, g, b = screen_color if screen_color is not None else music_color
 
                 # Hardware output gated by threshold & minimum update interval
                 min_hw_s = max(cfg.min_update_interval / 1000.0, 1.0 / max(1, cfg.fps))
@@ -1295,6 +1373,7 @@ class MusicReactiveRunner:
                     self._emit(
                         "audio",
                         **metrics.to_dict(),
+                        vibrantFallback=screen_color is not None,
                         effect=cfg.effect,
                         r=r,
                         g=g,
@@ -1311,6 +1390,8 @@ class MusicReactiveRunner:
                 if remaining > 0.0:
                     self._stop_event.wait(timeout=remaining)
         finally:
+            if fallback is not None:
+                fallback.close()
             if self._capture is not None:
                 self._capture.stop()
             if self._kb is not None:
@@ -1459,10 +1540,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         hw_brightness=args.hw_brightness,
     )
 
+    screen_settings = None
     if args.config_json:
         try:
             overrides = json.loads(args.config_json)
             if isinstance(overrides, dict):
+                screen_settings = overrides.get("vibrantFallback")
                 merged = dict(cfg.__dict__)
                 for k, v in overrides.items():
                     mapped = CONFIG_KEY_MAP.get(k, k)
@@ -1479,6 +1562,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         use_hardware=not args.no_hardware,
         json_events=args.json_events,
         duration=args.duration,
+        screen_settings=screen_settings,
     )
 
     def _handle_sig(_sig: int, _frame: Any) -> None:

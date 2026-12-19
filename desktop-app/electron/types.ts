@@ -170,6 +170,7 @@ export interface PhoneSyncState {
 }
 
 export interface MusicSyncState {
+  vibrantFallback?: boolean;
   status: 'stopped' | 'starting' | 'running' | 'stopping' | 'error';
   pid: number | null;
   effect: MusicEffect;

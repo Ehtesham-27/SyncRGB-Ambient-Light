@@ -166,7 +166,7 @@ export const MusicSyncPage: React.FC<MusicSyncPageProps> = ({
     <div className="space-y-6">
       <PageHeader
         title="Music Sync"
-        subtitle="Real-time Windows system audio WASAPI loopback analysis driving ASUS TUF single-zone RGB lighting."
+        subtitle="After 1.5 seconds of silence, Vibrant follows your screen. Playback restores your music effect."
         actions={<StatusBadge status={status} />}
       />
 
@@ -260,7 +260,9 @@ export const MusicSyncPage: React.FC<MusicSyncPageProps> = ({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base font-semibold text-white">
-                  {isRunning
+                  {isRunning && music?.vibrantFallback
+                    ? 'Vibrant screen sync · Waiting for audio'
+                    : isRunning
                     ? `Music Sync Active (${EFFECTS.find((e) => e.id === ms.effect)?.name ?? ms.effect})`
                     : 'Music Reactive Stopped'}
                 </span>

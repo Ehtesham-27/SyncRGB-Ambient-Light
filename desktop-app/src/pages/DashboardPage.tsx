@@ -95,7 +95,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {liveActive ? liveHex.toUpperCase() : 'Standby'}
             </div>
             <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              {musicRunning ? `Music · ${music?.effect} · ${music?.audioDevice || 'WASAPI loopback'}`
+              {musicRunning && music?.vibrantFallback ? 'Vibrant screen sync · Waiting for audio'
+                : musicRunning ? `Music · ${music?.effect} · ${music?.audioDevice || 'WASAPI loopback'}`
                 : kbRunning ? `Keyboard · ${keyboard?.mode ?? config.keyboard.mode} · ${keyboard?.captureBackend ?? 'Screen capture'}`
                 : phoneRunning ? `Phone · ${phone?.engine ?? 'Screen capture'}`
                 : 'Start a sync to preview its color here.'}
