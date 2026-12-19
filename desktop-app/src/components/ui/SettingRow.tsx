@@ -5,10 +5,10 @@ export const PageHeader: React.FC<{
   subtitle: string;
   actions?: React.ReactNode;
 }> = ({ title, subtitle, actions }) => (
-  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
-      <p className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>
+  <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <div className="min-w-0 flex-[1_1_22rem]">
+      <h1 className="text-3xl font-semibold tracking-tight text-white">{title}</h1>
+      <p className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)]">{subtitle}</p>
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
   </div>
@@ -28,7 +28,7 @@ export const SectionCard: React.FC<{
     {(title || headerRight) && (
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          {title && <h2 className="text-base font-semibold text-white">{title}</h2>}
+          {title && <h2 className="text-lg font-semibold tracking-tight text-white">{title}</h2>}
           {description && (
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{description}</p>
           )}
@@ -48,7 +48,7 @@ export const SettingRow: React.FC<{
   className?: string;
 }> = ({ label, description, control, className = '' }) => (
   <div
-    className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 transition hover:border-violet-500/25 ${className}`}
+    className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-[var(--border-subtle)] py-3 last:border-b-0 ${className}`}
   >
     <div className="min-w-[200px] flex-1">
       <div className="text-sm font-medium text-[var(--text-primary)]">{label}</div>

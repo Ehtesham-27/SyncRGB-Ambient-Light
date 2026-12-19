@@ -2,34 +2,34 @@
 
 :root,
 [data-theme="sakuga-dark"] {
-  --bg-canvas: #0b0914;
-  --bg-sidebar: #110d20;
-  --bg-card: #161128;
-  --bg-card-hover: #1c1633;
-  --bg-elevated: #211a3d;
-  --border-subtle: rgba(139, 92, 246, 0.22);
+  --bg-canvas: #101216;
+  --bg-sidebar: #14171c;
+  --bg-card: #1a1e24;
+  --bg-card-hover: #20252d;
+  --bg-elevated: #2b2d39;
+  --border-subtle: #363b45;
   --border-focus: rgba(168, 85, 247, 0.65);
   --text-primary: #f3efff;
-  --text-secondary: #aba2cf;
-  --text-muted: #7b71a3;
+  --text-secondary: #b9bfcb;
+  --text-muted: #979faf;
   --accent-primary: #8b5cf6;
   --accent-secondary: #ff5fa8;
 
   /* Sakuga VFX dark-violet theme variables */
-  --sk-card: #1a1433;
+  --sk-card: var(--bg-card);
   --sk-ink: #f3efff;
   --sk-dim: #8f86b8;
-  --sk-soft: #432f7d;
+  --sk-soft: #494552;
   --sk-pri: #8b5cf6;
   --sk-pri-ink: #ffffff;
   --sk-acc: #ff5fa8;
   --sk-track: #29204a;
-  --sk-r: 12px;
-  --sk-bw: 2px;
-  --sk-sh: 4px 4px 0 var(--sk-soft);
-  --sk-btn-sh: 4px 4px 0 var(--sk-soft);
+  --sk-r: 7px;
+  --sk-bw: 1px;
+  --sk-sh: 0 1px 2px #0003;
+  --sk-btn-sh: 0 1px 2px #0003;
   --sk-btn-line: #a78bfa;
-  --sk-alt-sh: 3px 3px 0 #2e2256;
+  --sk-alt-sh: 0 1px 2px #0002;
   --sk-alt-line: #5b4b94;
   --sk-tick: #ff5fa8;
   --sk-fill: var(--sk-acc);
@@ -160,20 +160,53 @@ select:disabled {
   transform-origin: center center;
 }
 
-/* Subtle manga halftone corner accent */
 .sakuga-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
-}
-
-.sakuga-card:hover {
-  border-color: rgba(168, 85, 247, 0.42);
+  border-radius: 12px;
 }
 
 .sakuga-card-glow {
-  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.16), 0 12px 32px -12px rgba(139, 92, 246, 0.35);
+  border-color: var(--sk-soft);
+}
+
+.workspace { container-type: inline-size; }
+.service-grid { display: grid; gap: 1.25rem; }
+.preview-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+.preview-swatch {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  color: var(--text-muted);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+.channel-levels { grid-column: 1 / -1; display: grid; gap: .5rem; }
+.channel-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(3rem, 1fr) 2rem;
+  align-items: center;
+  font-size: .75rem;
+  color: var(--text-secondary);
+}
+.channel-track { background: var(--bg-canvas); border-radius: 2px; overflow: hidden; }
+.channel-track i { display: block; height: 4px; background: #ef8b91; }
+.channel-row:nth-child(2) i { background: #84c59c; }
+.channel-row:nth-child(3) i { background: #88aff2; }
+
+@container (min-width: 40rem) {
+  .preview-layout { grid-template-columns: auto minmax(0, 1fr) minmax(9rem, 24%); }
+  .channel-levels { grid-column: auto; }
+}
+@container (min-width: 56rem) {
+  .service-grid { grid-template-columns: 1fr 1.1fr; }
 }
 
 /* Compact button scaling when used inside dense toolbars */

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Copy, Keyboard, RefreshCw, Server, Smartphone } from 'lucide-react';
+import { Copy, Keyboard, Monitor, RefreshCw, Server, Smartphone } from 'lucide-react';
 import { QrCodeCanvas } from '../components/sakuga/QrCodeCanvas';
 import { SakugaButton, SakugaButtonHandle } from '../components/sakuga/SakugaComponents';
 import { useSakugaToast } from '../components/sakuga/ToastContext';
@@ -63,7 +63,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle="Real-time status for ASUS TUF keyboard synchronization, phone ambient streaming, and Python backend health."
+        subtitle="Monitor your lighting, connected devices, and capture services."
         actions={
           <SakugaButton
             variant="secondary"
@@ -84,50 +84,39 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         }
       />
 
-      {/* Prominent Live Color Preview */}
-      <SectionCard glow className="overflow-hidden">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-5">
-            <div
-              className="h-20 w-20 shrink-0 rounded-2xl border-2 border-white/20 transition-colors duration-150"
-              style={{
-                backgroundColor: liveActive ? liveHex : '#141024',
-                boxShadow: liveActive ? `0 0 36px -6px ${liveHex}` : 'none',
-              }}
-              aria-label={`Live detected color ${liveActive ? liveHex : 'inactive'}`}
-            />
-            <div>
-              <div className="text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-                Live Screen Ambient Preview
-              </div>
-              <div className="mt-1 flex items-baseline gap-3">
-                <span className="font-mono text-3xl font-bold text-white">
-                  {liveActive ? liveHex.toUpperCase() : 'IDLE'}
-                </span>
-                {musicRunning && music && (
-                  <span className="text-xs font-medium text-[var(--text-secondary)]">
-                    RGB({music.rgb[0]}, {music.rgb[1]}, {music.rgb[2]}) · {music.effect}
-                  </span>
-                )}
-                {!musicRunning && kbRunning && keyboard && (
-                  <span className="text-xs font-medium text-[var(--text-secondary)]">
-                    RGB({keyboard.rgb[0]}, {keyboard.rgb[1]}, {keyboard.rgb[2]})
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                {musicRunning
-                  ? `Streaming Music Reactive (${music?.effect}) from ${music?.audioDevice || 'WASAPI loopback'}.`
-                  : kbRunning
-                    ? `Streaming via ${keyboard?.captureBackend ?? 'capture backend'} in ${keyboard?.mode ?? config.keyboard.mode} mode.`
-                    : phoneRunning
-                      ? `Streaming via phone server (${phone?.engine ?? 'capture backend'}).`
-                      : 'Start Keyboard Sync, Music Sync, or Phone Sync to stream live color.'}
-              </p>
-            </div>
+      <SectionCard className="preview-panel">
+        <div className="preview-layout">
+          <div className="preview-swatch" style={{ backgroundColor: liveActive ? liveHex : undefined }}>
+            {!liveActive && <Monitor className="h-9 w-9" aria-hidden="true" />}
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-medium text-[var(--text-secondary)]">Live color output</h2>
+            <div className="mt-1 font-mono text-3xl font-semibold tracking-tight">
+              {liveActive ? liveHex.toUpperCase() : 'Standby'}
+            </div>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              {musicRunning ? `Music · ${music?.effect} · ${music?.audioDevice || 'WASAPI loopback'}`
+                : kbRunning ? `Keyboard · ${keyboard?.mode ?? config.keyboard.mode} · ${keyboard?.captureBackend ?? 'Screen capture'}`
+                : phoneRunning ? `Phone · ${phone?.engine ?? 'Screen capture'}`
+                : 'Start a sync to preview its color here.'}
+            </p>
+          </div>
+          <div className="channel-levels" aria-label="RGB channel levels">
+            {['Red', 'Green', 'Blue'].map((channel, index) => {
+              const value = parseInt(liveHex.slice(1 + index * 2, 3 + index * 2), 16);
+              return (
+                <div className="channel-row" key={channel}>
+                  <span>{channel}</span>
+                  <span className="channel-track" aria-hidden="true">
+                    <i style={{ width: `${liveActive ? value / 255 * 100 : 0}%` }} />
+                  </span>
+                  <span className="text-right font-mono">{liveActive ? value : '—'}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
             {musicRunning ? (
               <SakugaButton
                 variant="secondary"
@@ -174,16 +163,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 Stop Keyboard
               </SakugaButton>
             )}
-          </div>
         </div>
       </SectionCard>
 
       {/* Main Status Cards */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* Keyboard Synchronization Card */}
+      <div className="service-grid">
+        {/* Keyboard sync Card */}
         <SectionCard
-          title="Keyboard Synchronization"
-          description="Direct ATKACPI hardware stream to ASUS TUF RGB keyboard"
+          title="Keyboard sync"
+          description="Screen color on your ASUS TUF keyboard"
           headerRight={<StatusBadge status={kbStatus} />}
         >
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -228,10 +216,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         </SectionCard>
 
-        {/* Phone Synchronization Card */}
+        {/* Phone sync Card */}
         <SectionCard
-          title="Phone Synchronization"
-          description="Flask SSE color broadcast for phones and tablets on local network"
+          title="Phone sync"
+          description="Ambient lighting for devices on your network"
           headerRight={<StatusBadge status={phoneStatus} />}
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -312,7 +300,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* System Information Card */}
       <SectionCard
         title="System Information"
-        description="Verified runtime state from Python backend probe and Electron main process"
+        description="Runtime, capture hardware, and recent errors"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">

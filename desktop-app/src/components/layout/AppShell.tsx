@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Activity,
+  AudioLines,
   ChevronLeft,
   ChevronRight,
   Cpu,
@@ -105,7 +106,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           <span className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
             SyncRGB Control Center
           </span>
-          <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-medium text-violet-300">
+          <span className="rounded px-1.5 text-[11px] text-[var(--text-muted)]">
             v{appVersion}
           </span>
         </div>
@@ -152,13 +153,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-3">
             {!collapsed && (
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-violet-400/40 bg-violet-600/20">
-                  <span
-                    className="h-3.5 w-3.5 rounded-full border border-white/40"
-                    style={{
-                      backgroundColor: kbActive || musicActive ? activeHex : '#a855f7',
-                    }}
-                  />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-elevated)]">
+                  <AudioLines className="h-5 w-5 text-violet-300" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold text-white">SyncRGB</div>
@@ -184,7 +180,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           {/* Navigation Groups */}
-          <nav aria-label="Primary navigation" className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3">
+          <nav aria-label="Primary navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
             {groups.map((group) => {
               const items = NAV_ITEMS.filter((i) => i.group === group);
               return (
@@ -206,16 +202,16 @@ export const AppShell: React.FC<AppShellProps> = ({
                             aria-current={isActive ? 'page' : undefined}
                             aria-label={item.label}
                             title={collapsed ? item.label : undefined}
-                            className={`group relative flex min-h-[40px] w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-violet-400 ${
+                            className={`group relative flex min-h-[40px] w-full items-center gap-3 rounded-md px-2.5 py-2 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-violet-400 ${
                               isActive
-                                ? 'border border-violet-400/45 bg-violet-500/20 text-white shadow-[0_0_16px_-6px_rgba(139,92,246,0.75)]'
+                                ? 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-white'
                                 : 'border border-transparent text-[var(--text-secondary)] hover:bg-white/5 hover:text-white'
                             } ${collapsed ? 'justify-center px-0' : ''}`}
                           >
                             {isActive && (
                               <span
                                 aria-hidden="true"
-                                className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#ff5fa8]"
+                                className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r-full bg-violet-300"
                               />
                             )}
                             <Icon
@@ -270,7 +266,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </aside>
 
         {/* Main Content Viewport */}
-        <main className="min-w-0 flex-1 overflow-y-auto px-7 py-6">
+        <main className="min-w-0 flex-1 workspace overflow-y-auto px-5 py-6 xl:px-10 xl:py-8">
           <div key={activePage} className="page-enter mx-auto max-w-6xl space-y-6 pb-8">
             {children}
           </div>
